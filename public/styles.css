@@ -133,3 +133,7 @@ form small { font-size: .8rem; color: var(--mute); font-weight: 400; }
   html { scroll-behavior: auto; }
   .button { transition: none; }
 }
+.project h3, .project-foot { overflow-wrap: anywhere; }
+.more { margin-top: 18px; }
+.more[hidden] { display: none; }
+.share-url { width: 100%; max-width: 35ch; border: 1px solid var(--line); padding: 8px; }
