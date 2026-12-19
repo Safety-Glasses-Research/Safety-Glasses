@@ -23,7 +23,7 @@ const env = {
     },
   },
 };
-const origin = 'https://openbench.example';
+const origin = 'https://safety-glasses.example';
 const fetchSite = (route, options) => worker.fetch(new Request(origin + route, options), env);
 const submit = (project, from = origin) => fetchSite('/api/projects', {
   method: 'POST',
@@ -44,6 +44,7 @@ const listing = {
 
 test('serves the text-only launch page and script from the Worker', async () => {
   const page = await (await fetchSite('/')).text();
+  assert.match(page, /<title>Safety Glasses/);
   assert.match(page, /A workbench/);
   assert.doesNotMatch(page, /<img\b/);
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');

@@ -1,4 +1,4 @@
-# Openbench
+# Safety Glasses
 
 A makerspace for people sharing open-source projects. Every live listing includes a public URL for editable designs, source, and build instructions, plus an open license. Makers can add a USD price and a link to their own checkout for a kit or finished build. The starter catalog contains three labeled concepts to demonstrate what a listing looks like.
 

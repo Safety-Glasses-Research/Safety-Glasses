@@ -56,4 +56,4 @@ const server = createServer(async (incoming, outgoing) => {
     outgoing.writeHead(500).end('Internal server error');
   }
 });
-server.listen(port, '127.0.0.1', () => console.log(`Openbench is running at http://127.0.0.1:${server.address().port}`));
+server.listen(port, '127.0.0.1', () => console.log(`Safety Glasses is running at http://127.0.0.1:${server.address().port}`));

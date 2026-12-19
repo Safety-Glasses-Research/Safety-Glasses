@@ -110,7 +110,7 @@ export async function market(request, database) {
 
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) {
-    return json({ error: 'Open the project form on Openbench to publish.' }, 403);
+    return json({ error: 'Open the project form on Safety Glasses to publish.' }, 403);
   }
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') {
     return json({ error: 'Expected a JSON submission.' }, 415);
