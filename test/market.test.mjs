@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { after, test } from 'node:test';
+import worker from '../dist/server/index.js';
+
+const database = new DatabaseSync(':memory:');
+database.exec(readFileSync(new URL('../drizzle/0000_projects.sql', import.meta.url), 'utf8'));
+after(() => database.close());
+const env = {
+  DB: {
+    prepare(sql) {
+      const statement = database.prepare(sql);
+      return {
+        bind(...values) {
+          return {
+            all: () => ({ results: statement.all(...values) }),
+            first: () => statement.get(...values),
+            run: () => statement.run(...values),
+          };
+        },
+      };
+    },
+  },
+};
+const origin = 'https://openbench.example';
+const fetchSite = (route, options) => worker.fetch(new Request(origin + route, options), env);
+const submit = (project, from = origin) => fetchSite('/api/projects', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Origin: from },
+  body: JSON.stringify(project),
+});
+const listing = {
+  title: 'Clever Clamp',
+  maker: 'Ada',
+  category: '3D printing',
+  license: 'CERN-OHL-S-2.0',
+  description: 'A printable desktop clamp for holding parts.',
+  source: 'https://example.com/open-files',
+  price: '25.50',
+  checkout: 'https://example.com/buy',
+  confirmed: 'on',
+};
+
+test('serves the launch page, script, and hero from the Worker', async () => {
+  assert.match(await (await fetchSite('/')).text(), /A workbench/);
+  assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
+  assert.equal((await fetchSite('/assets/workshop.jpg')).headers.get('Content-Type'), 'image/jpeg');
+});
+
+test('stores a paid listing, supports search and category filters, and resolves its share link', async () => {
+  const reply = await submit(listing);
+  assert.equal(reply.status, 201);
+  const created = await reply.json();
+  assert.equal(created.price, 2550);
+  assert.equal(created.source, listing.source);
+  assert.equal(created.checkout, listing.checkout);
+
+  const matches = await (await fetchSite('/api/projects?category=3D+printing&q=CLAMP')).json();
+  assert.deepEqual(matches.projects.map(project => project.id), [created.id]);
+  const filtered = await (await fetchSite('/api/projects?category=Electronics&q=clamp')).json();
+  assert.deepEqual(filtered.projects, []);
+  const shared = await (await fetchSite(`/api/projects/${created.id}`)).json();
+  assert.deepEqual(shared, created);
+});
+
+test('supports a free listing and requires a public source URL, license and paired paid checkout', async () => {
+  const free = { ...listing, title: 'Free Clamp', price: '', checkout: '' };
+  const reply = await submit(free);
+  assert.equal(reply.status, 201);
+  assert.equal((await reply.json()).price, null);
+  assert.equal((await submit({ ...free, source: '' })).status, 400);
+  assert.equal((await submit({ ...free, source: 'http://example.com/' })).status, 400);
+  assert.equal((await submit({ ...free, license: 'proprietary' })).status, 400);
+  assert.equal((await submit({ ...listing, checkout: '' })).status, 400);
+  assert.equal((await submit(listing, 'https://other.example')).status, 403);
+});
