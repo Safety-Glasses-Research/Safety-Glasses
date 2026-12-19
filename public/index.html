@@ -5,74 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Openbench is an open-source makerspace and marketplace for people who build things.">
   <title>Openbench — A workbench for the world</title>
-  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar wrap">
-    <a class="brand" href="/" aria-label="Openbench home"><img src="/assets/mark.svg" width="25" height="25" alt=""> Openbench<span>.</span></a>
+    <a class="brand" href="/" aria-label="Openbench home">Openbench</a>
     <nav aria-label="Main navigation">
-      <a href="#explore">Explore</a>
-      <a href="#about">How it works</a>
+      <a href="#about">About</a>
+      <a href="#explore">Projects</a>
+      <button class="button button-small button-outline" type="button" data-submit>Post a project</button>
     </nav>
-    <button class="button button-small button-outline" type="button" data-submit>Post a project</button>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> THE OPEN-SOURCE MAKERSPACE</p>
-        <h1 id="hero-title">A workbench<br>for <em>the world.</em></h1>
-        <p class="lede">Discover what people are building. Get the source, make it your own, or buy it directly from the maker.</p>
-        <div class="actions">
-          <a class="button button-dark" href="#explore">Explore projects</a>
-          <button class="button button-outline" type="button" data-submit>Post a project</button>
-        </div>
-      </div>
-      <figure class="hero-visual">
-        <img src="/assets/workshop.jpg" alt="Makers assembling prototypes at a shared workbench" fetchpriority="high" width="1720" height="748">
-        <figcaption><span>THE WORKBENCH</span><span>OPEN TO EVERYONE</span></figcaption>
-      </figure>
+      <h1 id="hero-title">A workbench<br>for the world.</h1>
+      <p class="lede">Openbench is a makerspace for open-source projects. Share what you’re building, make something from someone else’s plans, or buy directly from the maker.</p>
+      <a class="button button-dark" href="#explore">Explore projects</a>
     </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="wrap reading-width">
+        <h2 id="about-title">What is Openbench?</h2>
+        <p>It’s a place to share the whole build. Post your editable designs, source code, and instructions under an open license so other people can learn from them, make their own version, or improve on your work.</p>
+        <p>If you make kits or finished builds, you can sell them through your own checkout. The project files stay free for everyone.</p>
+      </div>
+    </section>
+
     <section class="market" id="explore" aria-labelledby="market-title">
       <div class="wrap">
         <div class="section-head">
-          <div>
-            <p class="eyebrow"><span></span> THE MARKETPLACE</p>
-            <h2 id="market-title">On the bench.</h2>
-          </div>
-          <p>Find a project to build, remix, or bring home.</p>
+          <h2 id="market-title">Projects.</h2>
+          <p>Find a project to build, remix, or buy.</p>
         </div>
         <div class="browse-controls">
-          <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
           <label class="search"><span aria-hidden="true"></span><input id="search" type="search" aria-label="Search projects" placeholder="Search projects"></label>
+          <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
         </div>
         <p id="status" class="status" role="status">Loading projects…</p>
         <div class="project-grid" id="projects"></div>
       </div>
     </section>
-    <section class="about" id="about" aria-labelledby="about-title">
-      <div class="wrap about-layout">
-        <div>
-          <p class="eyebrow"><span></span> HOW IT WORKS</p>
-          <h2 id="about-title">Good ideas<br><em>are worth sharing.</em></h2>
-          <button class="button button-light" type="button" data-submit>Post a project</button>
-        </div>
-        <dl>
-          <div><dt>Share the whole build</dt><dd>Post your public source, editable designs, and build instructions with a license others can use.</dd></div>
-          <div><dt>Make something your own</dt><dd>Get the files, learn how it was made, and build on the ideas that came before yours.</dd></div>
-          <div><dt>Sell what you make</dt><dd>Offer a kit or a finished build through your own checkout while keeping the project files free to access.</dd></div>
-        </dl>
-      </div>
+
+    <section class="invitation wrap reading-width" aria-labelledby="invitation-title">
+      <h2 id="invitation-title">What are you building?</h2>
+      <p>Add your project to the workbench.</p>
+      <button type="button" class="button button-dark" data-submit>Post a project</button>
     </section>
   </main>
-  <footer class="wrap footer">
-    <a class="brand" href="/"><img src="/assets/mark.svg" width="25" height="25" alt=""> Openbench<span>.</span></a>
-    <a href="https://github.com/SakethGG/Safety-Glasses">Site source</a>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/">Openbench</a>
+      <a href="https://github.com/SakethGG/Safety-Glasses">Site source</a>
+    </div>
   </footer>
   <dialog id="submit-dialog" aria-labelledby="submit-title">
     <div class="dialog-top"><h2 id="submit-title">Post a project</h2><button type="button" class="close" aria-label="Close" data-close>×</button></div>
@@ -86,7 +75,6 @@
       </div>
       <label>Description<textarea name="description" required maxlength="600" rows="3"></textarea></label>
       <label>Public source, designs, and documentation URL<input name="source" type="url" required maxlength="500" placeholder="https://"></label>
-      <label>Cover image URL <small>(optional)</small><input name="image" type="url" maxlength="500" placeholder="https://"></label>
       <div class="fields">
         <label>Price in USD <small>(optional)</small><input name="price" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
         <label>Checkout URL <small>(for paid listings)</small><input name="checkout" type="url" maxlength="500" placeholder="https://"></label>

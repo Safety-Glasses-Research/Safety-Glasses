@@ -33,22 +33,6 @@ async function getJson(url, options) {
   return data;
 }
 
-function cover(project) {
-  const placeholder = make('div', 'cover cover-placeholder');
-  const mark = make('img');
-  mark.src = '/assets/mark.svg';
-  mark.alt = '';
-  placeholder.append(mark);
-  if (!project.image) return placeholder;
-  const image = make('img', 'cover');
-  image.alt = '';
-  image.loading = 'lazy';
-  image.referrerPolicy = 'no-referrer';
-  image.addEventListener('error', () => image.replaceWith(placeholder), { once: true });
-  image.src = project.image;
-  return image;
-}
-
 function permalink(id) {
   const url = new URL(location.pathname, location.origin);
   url.searchParams.set('project', id);
@@ -80,7 +64,7 @@ function card(project) {
     make('p', 'meta', project.category), heading,
     make('p', 'description', project.description), foot
   );
-  article.append(cover(project), body);
+  article.append(body);
   return article;
 }
 
@@ -97,7 +81,6 @@ function showProject(project) {
   const detail = document.querySelector('#project-detail');
   detail.replaceChildren(
     make('p', 'meta', project.example ? `${project.category} · Example project` : `${project.category} · ${project.license}`),
-    cover(project),
     make('p', 'description', project.description)
   );
   if (project.example) {

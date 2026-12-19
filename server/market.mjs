@@ -2,9 +2,9 @@ export const categories = ['Electronics', '3D printing', 'Software', 'Woodworkin
 export const licenses = ['MIT', 'Apache-2.0', 'GPL-3.0-or-later', 'CERN-OHL-S-2.0', 'CERN-OHL-W-2.0', 'CERN-OHL-P-2.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0'];
 
 export const examples = [
-  { id: 'example-split', title: 'The Split Board', category: 'Electronics', description: 'A split mechanical keyboard built around replaceable parts.', image: '/assets/keyboard.jpg', example: true },
-  { id: 'example-soil', title: 'Little Field Sensor', category: 'Electronics', description: 'A pocket-sized meter for checking soil moisture on the windowsill.', image: '/assets/sensor.jpg', example: true },
-  { id: 'example-jig', title: 'Modular Bench Jig', category: '3D printing', description: 'A printable fixture for lining up the pieces of a small assembly.', image: '/assets/jig.jpg', example: true },
+  { id: 'example-split', title: 'The Split Board', category: 'Electronics', description: 'A split mechanical keyboard built around replaceable parts.', example: true },
+  { id: 'example-soil', title: 'Little Field Sensor', category: 'Electronics', description: 'A pocket-sized meter for checking soil moisture on the windowsill.', example: true },
+  { id: 'example-jig', title: 'Modular Bench Jig', category: '3D printing', description: 'A printable fixture for lining up the pieces of a small assembly.', example: true },
 ];
 
 const projectFields = 'id, title, maker, category, license, description, source, image, price, checkout';

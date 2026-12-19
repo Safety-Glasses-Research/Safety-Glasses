@@ -42,10 +42,11 @@ const listing = {
   confirmed: 'on',
 };
 
-test('serves the launch page, script, and hero from the Worker', async () => {
-  assert.match(await (await fetchSite('/')).text(), /A workbench/);
+test('serves the text-only launch page and script from the Worker', async () => {
+  const page = await (await fetchSite('/')).text();
+  assert.match(page, /A workbench/);
+  assert.doesNotMatch(page, /<img\b/);
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
-  assert.equal((await fetchSite('/assets/workshop.jpg')).headers.get('Content-Type'), 'image/jpeg');
 });
 
 test('stores a paid listing, supports search and category filters, and resolves its share link', async () => {

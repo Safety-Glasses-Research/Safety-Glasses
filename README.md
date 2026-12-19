@@ -21,15 +21,4 @@ The build produces a Cloudflare Worker at `dist/server/index.js` with embedded w
 
 ## License
 
-The site code is available under the MIT License. The original site copy, logo, and illustrations are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Individual project files use the license specified by their makers.
-
-## Artwork
-
-Images in `public/assets/` were created with the built-in ImageGen tool for this site.
-
-| Image | ImageGen brief |
-| --- | --- |
-| `workshop.jpg` | Cinematic analog editorial photo of builders working together at a long electronics bench in a sunlit brick industrial studio. Warm film grain and a panoramic composition. |
-| `keyboard.jpg` | Overhead editorial product photo of an unbranded split mechanical keyboard with ochre and cream keycaps on a beige workshop surface. |
-| `sensor.jpg` | Editorial product photo of an experimental soil moisture probe with a bare PCB and printed terracotta enclosure against a moss green backdrop. |
-| `jig.jpg` | Editorial product still life of a cobalt-blue 3D-printed modular jig with machined aluminum rods on a graphite-gray tabletop. |
+The site code is available under the MIT License. The original site copy are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Individual project files use the license specified by their makers.
