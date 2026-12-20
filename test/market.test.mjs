@@ -42,11 +42,12 @@ const listing = {
   confirmed: 'on',
 };
 
-test('serves the text-only launch page and script from the Worker', async () => {
+test('serves the launch page, brand mark, and script from the Worker', async () => {
   const page = await (await fetchSite('/')).text();
   assert.match(page, /<title>Safety Glasses/);
   assert.match(page, /A workbench/);
-  assert.doesNotMatch(page, /<img\b/);
+  assert.match(page, /rel="icon" href="\/assets\/safety-glasses-mark\.png"/);
+  assert.equal((await fetchSite('/assets/safety-glasses-mark.png')).headers.get('Content-Type'), 'image/png');
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 
