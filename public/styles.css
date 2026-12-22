@@ -27,7 +27,8 @@ button { cursor: pointer; }
 .topbar, .topbar nav, .footer-inner { display: flex; align-items: center; gap: 24px; }
 .topbar { justify-content: space-between; min-height: 76px; }
 .topbar nav, .footer { font-size: .9375rem; }
-.brand { font-size: 1.125rem; font-weight: 600; letter-spacing: -.045em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.125rem; font-weight: 600; letter-spacing: -.045em; }
+.brand img { display: block; width: 48px; height: auto; }
 .topbar a, .footer a { text-decoration: none; }
 .topbar a:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -148,6 +149,7 @@ form small { font-size: .8rem; color: var(--mute); font-weight: 400; }
   .topbar, .topbar nav { gap: 12px; }
   .topbar { min-height: 68px; flex-wrap: wrap; padding-block: 10px; }
   .topbar nav { font-size: .875rem; }
+  .brand img { width: 40px; }
   .button-small { font-size: .875rem; padding-inline: 12px; }
   .hero { min-height: 0; padding-block: 94px 100px; }
   .project-grid { grid-template-columns: 1fr; }

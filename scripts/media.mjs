@@ -6,6 +6,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
 };
 
 export const mediaType = path => types[extname(path)];
