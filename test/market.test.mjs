@@ -46,9 +46,25 @@ const listing = {
 test('serves the launch page, brand mark, and script from the Worker', async () => {
   const page = await (await fetchSite('/')).text();
   assert.match(page, /<title>Safety Glasses/);
-  assert.match(page, /A workbench/);
-  assert.match(page, /rel="icon" href="\/assets\/safety-glasses-favicon\.svg"/);
-  assert.equal((await fetchSite('/assets/safety-glasses-mark.svg')).headers.get('Content-Type'), 'image/svg+xml');
+  assert.match(page, /Physical Intelligence Research Lab/);
+  assert.doesNotMatch(page, /Post a project/);
+  for (const topic of ['Physical intelligence', 'Robotics', 'Hardware', 'Artificial intelligence']) {
+    assert.ok(page.includes(`<summary>${topic}</summary>`));
+  }
+  for (const target of ['about', 'consulting']) {
+    assert.ok(page.includes(`href="/#${target}"`) && page.includes(`id="${target}"`));
+  }
+  for (const [, path] of page.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) {
+    assert.equal((await fetchSite(path)).status, 200, path);
+  }
+  const mark = '/assets/safety-glasses-mark.svg';
+  const icon = page.match(/rel="icon" href="([^"]+)"/)[1];
+  assert.ok(page.includes(`<img src="${mark}"`));
+  const logo = await fetchSite(mark);
+  assert.equal(logo.headers.get('Content-Type'), 'image/svg+xml');
+  const favicon = await (await fetchSite(icon)).text();
+  assert.match(favicon, /<rect [^>]*fill="#fff"/);
+  assert.deepEqual(favicon.match(/<path [^>]*>/g), (await logo.text()).match(/<path [^>]*>/g));
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 

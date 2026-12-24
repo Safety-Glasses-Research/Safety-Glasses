@@ -1,242 +1,106 @@
-const grid = document.querySelector('#projects');
-const status = document.querySelector('#status');
-const filters = document.querySelector('#filters');
-const search = document.querySelector('#search');
-const submission = document.querySelector('#submission');
-const submitDialog = document.querySelector('#submit-dialog');
-const projectDialog = document.querySelector('#project-dialog');
-const formStatus = document.querySelector('#form-status');
-const marketSection = document.querySelector('#explore');
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const more = make('button', 'button button-outline more', 'Load more projects');
-more.type = 'button';
-more.hidden = true;
-grid.after(more);
-
-let category = '';
-let examples = [];
-let controller;
-let offset = 0;
-let optionsReady = false;
-
-function make(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-}
-
-async function getJson(url, options) {
-  const result = await fetch(url, options);
-  const data = await result.json();
-  if (!result.ok) throw new Error(data.error || 'Something went wrong. Try again.');
-  return data;
-}
-
-function permalink(id) {
-  const url = new URL(location.pathname, location.origin);
-  url.searchParams.set('project', id);
-  return url;
-}
-
-function priceText(project) {
-  return project.price ? currency.format(project.price / 100) : 'Free to build';
-}
-
-function card(project) {
-  const article = make('article', 'project');
-  const body = make('div', 'project-body');
-  const heading = make('h3');
-  const title = make('a', 'title-button', project.title);
-  title.href = permalink(project.id);
-  title.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    showProject(project);
-  });
-  heading.append(title);
-  const foot = make('div', 'project-foot');
-  foot.append(
-    make('span', '', project.example ? 'Example project' : project.maker),
-    make('strong', '', project.example ? 'Concept' : priceText(project))
-  );
-  body.append(
-    make('p', 'meta', project.category), heading,
-    make('p', 'description', project.description), foot
-  );
-  article.append(body);
-  return article;
-}
-
-function externalLink(label, url, className) {
-  const link = make('a', className, label);
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  return link;
-}
-
-function showProject(project) {
-  document.querySelector('#project-title').textContent = project.title;
-  const detail = document.querySelector('#project-detail');
-  detail.replaceChildren(
-    make('p', 'meta', project.example ? `${project.category} · Example project` : `${project.category} · ${project.license}`),
-    make('p', 'description', project.description)
-  );
-  if (project.example) {
-    detail.append(make('p', '', 'This concept shows how a project listing looks. Published projects include public build files and a license.'));
-  } else {
-    detail.append(make('p', '', `By ${project.maker}`));
-    const links = make('div', 'actions');
-    links.append(externalLink('View open files', project.source, 'button button-dark'));
-    if (project.checkout) {
-      links.append(externalLink(`Buy from maker · ${priceText(project)}`, project.checkout, 'button button-outline'));
-    }
-    const share = make('button', 'button button-outline', 'Copy project link');
-    share.type = 'button';
-    share.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(permalink(project.id).href);
-        share.textContent = 'Link copied';
-      } catch {
-        const field = make('input', 'share-url');
-        field.type = 'url';
-        field.readOnly = true;
-        field.setAttribute('aria-label', 'Project link');
-        field.value = permalink(project.id);
-        share.replaceWith(field);
-        field.select();
-      }
-    });
-    links.append(share);
-    detail.append(links);
+const menu = document.querySelector('.menu');
+menu.addEventListener('click', () => {
+  menu.ariaExpanded = String(menu.ariaExpanded !== 'true');
+});
+document.querySelector('header').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.ariaExpanded === 'true') {
+    menu.ariaExpanded = 'false';
+    menu.focus();
   }
-  history.replaceState(null, '', permalink(project.id));
-  if (!projectDialog.open) projectDialog.showModal();
-}
+});
+document.querySelector('nav').addEventListener('click', () => menu.ariaExpanded = 'false');
 
-async function list({ append = false } = {}) {
-  controller?.abort();
-  controller = new AbortController();
-  const { signal } = controller;
-  const q = search.value.trim().slice(0, 100);
-  if (!append) {
-    offset = 0;
-    grid.replaceChildren();
-  }
-  grid.setAttribute('aria-busy', 'true');
-  more.hidden = true;
-  status.textContent = 'Loading projects…';
-
-  const sampleMatches = examples.filter(project =>
-    (!category || project.category === category) &&
-    `${project.title} ${project.category} ${project.description}`.toLowerCase().includes(q.toLowerCase())
-  );
-  try {
-    const params = new URLSearchParams({ category, q, offset });
-    const { projects, more: hasMore } = await getJson(`/api/projects?${params}`, { signal });
-    if (signal.aborted) return;
-    offset += projects.length;
-    const cards = projects.length || append ? projects : sampleMatches;
-    grid.append(...cards.map(card));
-    more.hidden = !hasMore;
-    status.textContent = cards.length ? '' : 'No projects match your search.';
-  } catch (error) {
-    if (signal.aborted) return;
-    if (!append) grid.append(...sampleMatches.map(card));
-    more.hidden = !append;
-    status.textContent = error.message;
-  } finally {
-    if (!signal.aborted) grid.removeAttribute('aria-busy');
-  }
-}
-
-function setOptions(select, placeholder, choices) {
-  select.replaceChildren(new Option(placeholder, '', true, true));
-  select.options[0].disabled = true;
-  choices.forEach(choice => select.add(new Option(choice, choice)));
-}
-
-async function initialize() {
-  try {
-    const options = await getJson('/api/options');
-    examples = options.examples;
-    setOptions(document.querySelector('#category'), 'Choose a category', options.categories);
-    setOptions(document.querySelector('#license'), 'Choose a license', options.licenses);
-    for (const label of ['All projects', ...options.categories]) {
-      const filter = make('button', 'filter', label);
-      filter.type = 'button';
-      filter.setAttribute('aria-pressed', String(label === 'All projects'));
-      filter.addEventListener('click', () => {
-        category = label === 'All projects' ? '' : label;
-        for (const option of filters.children) option.setAttribute('aria-pressed', String(option === filter));
-        list();
-      });
-      filters.append(filter);
-    }
-    optionsReady = true;
-    if (submitDialog.open) formStatus.textContent = '';
-    list();
-  } catch (error) {
-    status.textContent = error.message;
-  }
-
-  const id = new URLSearchParams(location.search).get('project');
-  if (id) {
-    try {
-      showProject(await getJson(`/api/projects/${encodeURIComponent(id)}`));
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  }
-}
-
-for (const button of document.querySelectorAll('[data-submit]')) {
-  button.addEventListener('click', () => {
-    formStatus.textContent = optionsReady ? '' : 'Project options are loading. If this continues, reload the page.';
-    submitDialog.showModal();
-  });
-}
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
 
-projectDialog.addEventListener('close', () => {
-  const url = new URL(location.href);
-  url.searchParams.delete('project');
-  history.replaceState(null, '', url);
-});
+const gallery = document.querySelector('.gallery');
+if (gallery) {
+  const photos = [...gallery.querySelectorAll('img')];
+  const viewer = document.querySelector('#viewer');
+  let current = Math.floor(photos.length / 2);
 
-submission.addEventListener('submit', async event => {
+  function centerPhoto() {
+    const button = photos[current].parentElement;
+    gallery.scrollLeft = button.offsetLeft + (button.offsetWidth - gallery.clientWidth) / 2;
+  }
+  centerPhoto();
+
+  function showPhoto(index) {
+    current = (index + photos.length) % photos.length;
+    const photo = photos[current];
+    viewer.querySelector('img').src = photo.src;
+    viewer.querySelector('span').textContent = photo.alt;
+    if (!viewer.open) viewer.showModal();
+  }
+
+  photos.forEach((photo, index) => {
+    photo.parentElement.addEventListener('click', () => showPhoto(index));
+  });
+  for (const control of viewer.querySelectorAll('[data-step]')) {
+    control.addEventListener('click', () => showPhoto(current + Number(control.dataset.step)));
+  }
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') showPhoto(current - 1);
+    if (event.key === 'ArrowRight') showPhoto(current + 1);
+  });
+  viewer.addEventListener('close', centerPhoto);
+}
+
+const contact = document.querySelector('#contact');
+const form = document.querySelector('#inquiry');
+const status = form.querySelector('.status');
+const confirmation = document.querySelector('#confirmation');
+const submit = form.querySelector('[type=submit]');
+const prompts = {
+  General: 'How can we help?',
+  Research: 'What research question would you like to explore together?',
+  Products: 'Describe the hardware, quantity, and delivery timeline you have in mind.',
+  Consulting: 'Tell us about your project, timeline, and where you need help.',
+};
+function updatePrompt() {
+  form.elements.message.placeholder = prompts[form.elements.topic.value];
+}
+form.elements.topic.addEventListener('change', updatePrompt);
+for (const button of document.querySelectorAll('[data-contact]')) {
+  button.addEventListener('click', () => {
+    menu.ariaExpanded = 'false';
+    if (!submit.disabled) {
+      confirmation.hidden = true;
+      form.hidden = false;
+      form.elements.topic.value = button.dataset.contact;
+      updatePrompt();
+    }
+    contact.showModal();
+  });
+}
+form.addEventListener('submit', async event => {
   event.preventDefault();
-  const button = submission.querySelector('[type=submit]');
-  button.disabled = true;
-  formStatus.textContent = 'Publishing project…';
+  if (submit.disabled) return;
+  submit.disabled = true;
+  status.textContent = 'Sending…';
   try {
-    const project = await getJson('/api/projects', {
+    const response = await fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(submission))),
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
     });
-    submission.reset();
-    submitDialog.close();
-    category = '';
-    search.value = '';
-    for (const [index, filter] of [...filters.children].entries()) filter.setAttribute('aria-pressed', String(index === 0));
-    marketSection.scrollIntoView();
-    list();
-    showProject(project);
-  } catch (error) {
-    formStatus.textContent = error.message;
+    const result = await response.json();
+    if (!response.ok || !result.received) {
+      status.textContent = result.error || 'Unable to send your inquiry. Please try again.';
+      return;
+    }
+    form.reset();
+    form.hidden = true;
+    status.textContent = '';
+    confirmation.hidden = false;
+    if (contact.open) confirmation.querySelector('button').focus();
+  } catch {
+    status.textContent = 'Unable to send your inquiry. Check your connection and try again.';
   } finally {
-    button.disabled = false;
+    submit.disabled = false;
   }
 });
 
-let searchDelay;
-search.addEventListener('input', () => {
-  clearTimeout(searchDelay);
-  searchDelay = setTimeout(() => list(), 180);
-});
-more.addEventListener('click', () => list({ append: true }));
-initialize();
+// Existing shared project links remain available outside the lab's product offering.
+if (new URLSearchParams(location.search).has('project')) import('./shared-project.js');

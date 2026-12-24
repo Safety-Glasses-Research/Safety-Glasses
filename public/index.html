@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Safety Glasses is an open-source makerspace and marketplace for people who build things.">
-  <title>Safety Glasses — A workbench for the world</title>
-  <link rel="icon" href="/assets/safety-glasses-favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Safety Glasses is a research lab for physical intelligence, robotics, hardware, and artificial intelligence. Explore our research, products, and engineering consulting.">
+  <title>Safety Glasses — Physical Intelligence Research Lab</title>
+  <link rel="icon" href="/assets/safety-glasses-favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" type="module"></script>
 </head>
@@ -19,74 +18,128 @@
       <img src="/assets/safety-glasses-mark.svg" alt="" width="1023" height="490">
       Safety Glasses
     </a>
-    <nav aria-label="Main navigation">
-      <a href="#about">About</a>
-      <a href="#explore">Projects</a>
-      <button class="button button-small button-outline" type="button" data-submit>Post a project</button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="/#about">About</a>
+      <a href="/research">Research</a>
+      <a href="/products">Products</a>
+      <a href="/#consulting">Consulting</a>
     </nav>
+    <button class="button button-small button-outline" type="button" data-contact="General">Get in touch</button>
+    <button class="menu" type="button" aria-label="Menu" aria-controls="navigation" aria-expanded="false"></button>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <h1 id="hero-title">A workbench<br>for the world.</h1>
-      <p class="lede">Safety Glasses is a makerspace for open-source projects. Share what you’re building, make something from someone else’s plans, or buy directly from the maker.</p>
-      <a class="button button-dark" href="#explore">Explore projects</a>
+      <h1 id="hero-title">Intelligence for<br>the physical world.</h1>
+      <p class="lede">Safety Glasses is a research lab working on physical intelligence, robotics, hardware, and AI. We build products and advise engineering teams.</p>
+      <div class="actions">
+        <a class="button button-dark" href="/research">Explore research</a>
+        <a class="button button-outline" href="/products">View products</a>
+      </div>
     </section>
+
+    <div class="gallery" role="group" aria-label="Robotics and hardware photos">
+      <button type="button"><img src="/assets/photos/circuit.jpg" alt="Microchip on a circuit board"></button>
+      <button type="button"><img src="/assets/photos/automation.jpg" alt="Precision equipment in an automated lab"></button>
+      <button type="button"><img src="/assets/photos/robot.jpg" alt="Articulated robotic hand"></button>
+      <button type="button"><img src="/assets/photos/soldering.jpg" alt="Soldering a wire at an electronics bench"></button>
+      <button type="button"><img src="/assets/photos/gripper.jpg" alt="Close-up of a robot’s gripping fingers"></button>
+    </div>
 
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="wrap reading-width">
-        <h2 id="about-title">What is Safety Glasses?</h2>
-        <p>It’s a place to share the whole build. Post your editable designs, source code, and instructions under an open license so other people can learn from them, make their own version, or improve on your work.</p>
-        <p>If you make kits or finished builds, you can sell them through your own checkout. The project files stay free for everyone.</p>
+        <h2 id="about-title">About the lab.</h2>
+        <p>How does a robot know when a cup is slipping? A camera can show where the cup is. A sensor in the gripper can feel it move. The robot has to decide how much tighter to hold it.</p>
+        <p>At Safety Glasses, we study how machines use what they see and feel to act in the world. We design hardware and train models together, then test them on physical tasks.</p>
       </div>
     </section>
 
-    <section class="market" id="explore" aria-labelledby="market-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="market-title">Projects.</h2>
-          <p>Find a project to build, remix, or buy.</p>
-        </div>
-        <div class="browse-controls">
-          <label class="search"><span aria-hidden="true"></span><input id="search" type="search" aria-label="Search projects" placeholder="Search projects"></label>
-          <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
-        </div>
-        <p id="status" class="status" role="status">Loading projects…</p>
-        <div class="project-grid" id="projects"></div>
+    <section class="research wrap" id="research" aria-labelledby="research-title">
+      <div>
+        <h2 id="research-title">Research.</h2>
+        <p class="lede">We study what happens between sensing a change and acting on it, from a fingertip sensor detecting slip to a robot adjusting its grip.</p>
+        <button class="button button-dark" type="button" data-contact="Research">Discuss a collaboration</button>
+      </div>
+      <div class="topics">
+        <details>
+          <summary>Physical intelligence</summary>
+          <p>How can a machine adapt to an object it has never handled? We explore how touch, vision, and movement work together when an object changes shape or shifts in a gripper.</p>
+        </details>
+        <details>
+          <summary>Robotics</summary>
+          <p>We study how robots plan and adjust movements during tasks like picking up parts, fitting them together, and recovering from a missed grasp.</p>
+        </details>
+        <details>
+          <summary>Hardware</summary>
+          <p>We investigate how the placement of sensors, the choice of motors, and the design of a mechanism affect what a robot can sense and do.</p>
+        </details>
+        <details>
+          <summary>Artificial intelligence</summary>
+          <p>We explore how models learn from demonstrations and sensor data, and how well they apply those lessons to new objects and surroundings.</p>
+        </details>
       </div>
     </section>
 
-    <section class="invitation wrap reading-width" aria-labelledby="invitation-title">
-      <h2 id="invitation-title">What are you building?</h2>
-      <p>Add your project to the workbench.</p>
-      <button type="button" class="button button-dark" data-submit>Post a project</button>
+    <section class="feature wrap" id="products" aria-labelledby="products-title">
+      <img loading="lazy" src="/assets/photos/components.jpg" alt="Electronic components mounted on a circuit board">
+      <div>
+        <h2 id="products-title">Products.</h2>
+        <p>We develop and sell hardware for robotics research and prototyping. Tell us what you’re building and how many units you need. We’ll share suitable options, pricing, and lead times.</p>
+        <button class="button button-dark" type="button" data-contact="Products">Request a quote</button>
+      </div>
+    </section>
+
+    <section class="feature wrap" id="consulting" aria-labelledby="consulting-title">
+      <img loading="lazy" src="/assets/photos/prototype.jpg" alt="Assembling the wiring for a prototype">
+      <div>
+        <h2 id="consulting-title">Consulting.</h2>
+        <p>We help engineering teams choose sensors, prototype robotic systems, and run AI models on devices. Bring us a design to review or a problem you’ve encountered during testing.</p>
+        <button class="button button-dark" type="button" data-contact="Consulting">Discuss a project</button>
+      </div>
     </section>
   </main>
   <footer class="footer">
     <div class="wrap footer-inner">
       <a class="brand" href="/">Safety Glasses</a>
       <a href="https://github.com/SakethGG/Safety-Glasses">Site source</a>
+      <button class="button button-small button-outline" type="button" data-contact="General">Get in touch</button>
     </div>
   </footer>
-  <dialog id="submit-dialog" aria-labelledby="submit-title">
-    <div class="dialog-top"><h2 id="submit-title">Post a project</h2><button type="button" class="close" aria-label="Close" data-close>×</button></div>
-    <p>Share the public source, design files, and instructions so others can make it too.</p>
-    <form id="submission">
+
+  <dialog id="viewer" aria-label="Photo gallery">
+    <button class="close" type="button" aria-label="Close" data-close>×</button>
+    <img alt="">
+    <div class="viewer-controls">
+      <button type="button" aria-label="Previous photo" data-step="-1">‹</button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Next photo" data-step="1">›</button>
+    </div>
+  </dialog>
+  <dialog id="contact" aria-labelledby="contact-title">
+    <div class="dialog-top">
+      <h2 id="contact-title">Get in touch.</h2>
+      <button type="button" class="close" aria-label="Close" data-close>×</button>
+    </div>
+    <form id="inquiry" method="post" action="/api/inquiries">
       <div class="fields">
-        <label>Project name<input name="title" required maxlength="80"></label>
-        <label>Maker name<input name="maker" required maxlength="60" autocomplete="nickname"></label>
-        <label>Category<select name="category" id="category" required></select></label>
-        <label>Open license<select name="license" id="license" required></select></label>
+        <label>Name<input name="name" required maxlength="100" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
       </div>
-      <label>Description<textarea name="description" required maxlength="600" rows="3"></textarea></label>
-      <label>Public source, designs, and documentation URL<input name="source" type="url" required maxlength="500" placeholder="https://"></label>
-      <div class="fields">
-        <label>Price in USD <small>(optional)</small><input name="price" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
-        <label>Checkout URL <small>(for paid listings)</small><input name="checkout" type="url" maxlength="500" placeholder="https://"></label>
-      </div>
-      <label class="check"><input name="confirmed" type="checkbox" required> <span>I have permission to share this work and its files are public under the selected license.</span></label>
-      <p class="status" id="form-status" role="status"></p>
-      <button class="button button-dark" type="submit">Publish project</button>
+      <label>What’s this about?
+        <select name="topic">
+          <option value="General">General inquiry</option>
+          <option value="Research">Research collaboration</option>
+          <option value="Products">Product pricing and availability</option>
+          <option value="Consulting">Consulting project</option>
+        </select>
+      </label>
+      <label>Message<textarea name="message" required maxlength="2000" rows="5"></textarea></label>
+      <p class="status" role="status"></p>
+      <button class="button button-dark" type="submit">Send inquiry</button>
     </form>
+    <div id="confirmation" hidden>
+      <p>Thanks for getting in touch. We’ve received your inquiry and can reply by email.</p>
+      <button class="button button-dark" type="button" data-close>Done</button>
+    </div>
   </dialog>
   <dialog id="project-dialog" aria-labelledby="project-title">
     <div class="dialog-top"><h2 id="project-title"></h2><button type="button" class="close" aria-label="Close" data-close>×</button></div>
