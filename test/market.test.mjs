@@ -6,6 +6,7 @@ import worker from '../dist/server/index.js';
 
 const database = new DatabaseSync(':memory:');
 database.exec(readFileSync(new URL('../drizzle/0000_projects.sql', import.meta.url), 'utf8'));
+database.exec(readFileSync(new URL('../drizzle/0001_inquiries.sql', import.meta.url), 'utf8'));
 after(() => database.close());
 const env = {
   DB: {
@@ -49,6 +50,36 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.match(page, /rel="icon" href="\/assets\/safety-glasses-favicon\.svg"/);
   assert.equal((await fetchSite('/assets/safety-glasses-mark.svg')).headers.get('Content-Type'), 'image/svg+xml');
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
+});
+
+const inquire = (input, from = origin) => fetchSite('/api/inquiries', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Origin: from },
+  body: JSON.stringify(input),
+});
+const inquiry = { name: ' Ada ', email: 'ada@example.com', topic: 'Products', message: 'Request for a quote' };
+
+test('stores inquiries privately and never lists them as projects', async () => {
+  for (const topic of ['General', 'Research', 'Products', 'Consulting']) {
+    const result = await inquire({ ...inquiry, topic });
+    assert.equal(result.status, 201);
+    assert.deepEqual(await result.json(), { received: true });
+    const saved = database.prepare('SELECT name, email, message FROM inquiries WHERE topic = ?').get(topic);
+    assert.deepEqual({ ...saved }, { name: 'Ada', email: inquiry.email, message: inquiry.message });
+  }
+  assert.equal((await fetchSite('/api/inquiries')).status, 405);
+  assert.equal((await fetchSite('/api/inquiries/1')).status, 404);
+  const search = await (await fetchSite('/api/projects?q=quote')).json();
+  assert.deepEqual(search.projects, []);
+});
+
+test('rejects invalid, oversized and cross-origin inquiries', async () => {
+  for (const fields of [{ name: '' }, { email: 'invalid' }, { topic: 'Admin' },
+    { message: ' ' }, { message: 'x'.repeat(2001) }, { extra: 'x'.repeat(17000) }]) {
+    assert.equal((await inquire({ ...inquiry, ...fields })).status, 400);
+  }
+  assert.equal((await inquire(inquiry, 'https://other.example')).status, 403);
+  assert.equal((await fetchSite('/api/inquiries', { method: 'POST', body: '{}' })).status, 415);
 });
 
 test('stores a paid listing, supports search and category filters, and resolves its share link', async () => {

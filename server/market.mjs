@@ -53,9 +53,9 @@ function validate(input) {
   };
 }
 
-async function readSubmission(request) {
+async function readSubmission(request, maxBytes = 8192) {
   const reader = request.body?.getReader();
-  if (!reader) throw new Error('Enter your project details.');
+  if (!reader) throw new Error('Enter your details.');
   const decoder = new TextDecoder();
   let body = '';
   let bytes = 0;
@@ -64,33 +64,44 @@ async function readSubmission(request) {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 8192) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new Error('The submission is too large.');
       }
       body += decoder.decode(value, { stream: true });
     }
-    return validate(JSON.parse(body + decoder.decode()));
+    return JSON.parse(body + decoder.decode());
   } finally {
     reader.releaseLock();
   }
 }
 
-export async function market(request, database) {
+function validateInquiry(input) {
+  const name = boundedText(input?.name, 'Name', 100);
+  const email = boundedText(input.email, 'Email', 254);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
+  if (!['General', 'Research', 'Products', 'Consulting'].includes(input.topic)) {
+    throw new Error('Choose an inquiry topic.');
+  }
+  return { name, email, topic: input.topic, message: boundedText(input.message, 'Message', 2000) };
+}
+
+export async function api(request, database) {
   const url = new URL(request.url);
   if (url.pathname === '/api/options' && request.method === 'GET') {
     return json({ categories, licenses, examples });
   }
-  if (!database) return json({ error: 'Project storage is temporarily unavailable.' }, 503);
+  if (!database) return json({ error: 'Storage is temporarily unavailable.' }, 503);
   if (url.pathname.startsWith('/api/projects/') && request.method === 'GET') {
     const id = url.pathname.slice('/api/projects/'.length);
     const project = examples.find(example => example.id === id) ??
       await database.prepare(`SELECT ${projectFields} FROM projects WHERE id = ?`).bind(id).first();
     return project ? json(project) : json({ error: 'Project not found.' }, 404);
   }
-  if (url.pathname !== '/api/projects') return json({ error: 'Page not found.' }, 404);
+  const inquiry = url.pathname === '/api/inquiries';
+  if (!inquiry && url.pathname !== '/api/projects') return json({ error: 'Page not found.' }, 404);
 
-  if (request.method === 'GET') {
+  if (!inquiry && request.method === 'GET') {
     const category = url.searchParams.get('category') ?? '';
     const search = (url.searchParams.get('q') ?? '').trim().slice(0, 100).toLowerCase();
     const offset = Number(url.searchParams.get('offset') ?? 0);
@@ -110,19 +121,30 @@ export async function market(request, database) {
 
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) {
-    return json({ error: 'Open the project form on Safety Glasses to publish.' }, 403);
+    return json({ error: 'Please use the form on Safety Glasses.' }, 403);
   }
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') {
     return json({ error: 'Expected a JSON submission.' }, 415);
   }
 
-  let project;
+  let submission;
   try {
-    project = await readSubmission(request);
+    submission = inquiry
+      ? validateInquiry(await readSubmission(request, 16384))
+      : validate(await readSubmission(request));
   } catch (error) {
-    return json({ error: error instanceof SyntaxError ? 'Enter valid project details.' : error.message }, 400);
+    return json({ error: error instanceof SyntaxError ? 'Enter valid details.' : error.message }, 400);
   }
 
+  if (inquiry) {
+    const { name, email, topic, message } = submission;
+    await database.prepare(`
+      INSERT INTO inquiries (id, name, email, topic, message, created_at) VALUES (?, ?, ?, ?, ?, ?)
+    `).bind(crypto.randomUUID(), name, email, topic, message, Date.now()).run();
+    return json({ received: true }, 201);
+  }
+
+  const project = submission;
   await database.prepare(`
     INSERT INTO projects (${projectFields}, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

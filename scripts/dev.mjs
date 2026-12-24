@@ -11,6 +11,7 @@ const databasePath = process.env.OPENBENCH_DB ?? resolve(import.meta.dirname, '.
 mkdirSync(resolve(databasePath, '..'), { recursive: true });
 const sqlite = new DatabaseSync(databasePath);
 sqlite.exec(readFileSync(new URL('../drizzle/0000_projects.sql', import.meta.url), 'utf8'));
+sqlite.exec(readFileSync(new URL('../drizzle/0001_inquiries.sql', import.meta.url), 'utf8'));
 const database = {
   prepare(sql) {
     const statement = sqlite.prepare(sql);
