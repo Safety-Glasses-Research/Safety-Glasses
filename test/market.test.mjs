@@ -68,6 +68,28 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 
+test('navigation and hero links load dedicated research and product pages in the same tab', async () => {
+  const home = await (await fetchSite('/')).text();
+  for (const title of ['Research', 'Products']) {
+    const slug = title.toLowerCase();
+    const links = home.match(new RegExp(`<a [^>]*href="/${slug}"[^>]*>`, 'g'));
+    assert.equal(links.length, 2);
+    for (const link of links) assert.doesNotMatch(link, /target=/);
+    assert.ok(!home.includes(`href="#${slug}"`));
+    const response = await fetchSite('/' + slug);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('Content-Type'), /^text\/html/);
+    const page = await response.text();
+    assert.ok(page.includes(`<title>${title} — Safety Glasses</title>`));
+    assert.ok(page.includes(`<h1 id="${slug}-title">${title}.</h1>`));
+    assert.ok(page.includes(`href="/${slug}" aria-current="page"`));
+    assert.ok(page.includes(`data-contact="${title}"`));
+    assert.doesNotMatch(page, /id="hero-title"|id="about"|id="consulting"/);
+    assert.equal(page.match(/<section /g).length, 1);
+    assert.equal((await fetchSite('/' + slug, { method: 'HEAD' })).body, null);
+  }
+});
+
 const inquire = (input, from = origin) => fetchSite('/api/inquiries', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Origin: from },

@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
 import { respond } from '../server/app.mjs';
 import { mediaType } from './media.mjs';
+import { sectionPages } from './pages.mjs';
 
 const root = resolve(import.meta.dirname, '../public');
 const databasePath = process.env.OPENBENCH_DB ?? resolve(import.meta.dirname, '../data/openbench.sqlite');
@@ -36,6 +37,10 @@ const server = createServer(async (incoming, outgoing) => {
       method: incoming.method, headers: incoming.headers, body, duplex: 'half',
     });
     const response = await respond(request, database, (pathname) => {
+      if (pathname === '/research' || pathname === '/products') {
+        const pages = sectionPages(readFileSync(resolve(root, 'index.html'), 'utf8'));
+        return { body: pages[pathname], type: mediaType('index.html') };
+      }
       const path = resolve(root, `.${pathname}`);
       const type = mediaType(path);
       if (!path.startsWith(root + sep) || !type) return null;

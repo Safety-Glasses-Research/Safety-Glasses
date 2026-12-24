@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mediaType } from './media.mjs';
+import { sectionPages } from './pages.mjs';
 
 const assets = Object.fromEntries(
   readdirSync('public', { recursive: true }).filter(mediaType).map(file => [
@@ -8,6 +9,11 @@ const assets = Object.fromEntries(
     { base64: readFileSync(join('public', file)).toString('base64'), type: mediaType(file) },
   ])
 );
+
+const pages = sectionPages(readFileSync('public/index.html', 'utf8'));
+for (const [route, html] of Object.entries(pages)) {
+  assets[route] = { base64: Buffer.from(html).toString('base64'), type: mediaType('index.html') };
+}
 
 const market = readFileSync('server/market.mjs', 'utf8').replaceAll(/^export /gm, '');
 const app = readFileSync('server/app.mjs', 'utf8').replace(/^import.*\n/, '').replaceAll(/^export /gm, '');
