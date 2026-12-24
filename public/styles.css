@@ -111,8 +111,12 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
 }
 
 .about { border-bottom: 1px solid var(--line); padding-block: clamp(64px, 9vw, 116px); }
-.about h2 { text-align: center; margin-bottom: 33px; }
+.about h2 { margin-bottom: 33px; }
 .about p + p { margin-top: 16px; }
+.about-inner { display: flex; align-items: center; justify-content: center; gap: clamp(48px, 10vw, 150px); }
+.build { margin: 0; display: grid; justify-items: center; gap: 18px; }
+.build img { display: block; width: auto; height: clamp(440px, 46vw, 640px); }
+.build figcaption { max-width: 26ch; font-size: .8125rem; color: var(--mute); text-align: center; text-wrap: balance; }
 
 .research, .feature {
   display: grid;
@@ -186,6 +190,8 @@ form .button { justify-self: start; }
   .menu[aria-expanded="true"]::before { transform: translateY(3.75px) rotate(45deg); }
   .menu[aria-expanded="true"]::after { transform: translateY(-3.75px) rotate(-45deg); }
   .research, .feature { grid-template-columns: 1fr; gap: 30px; max-width: 610px; }
+  .about-inner { flex-direction: column; align-items: stretch; gap: 48px; max-width: 610px; }
+  .build img { height: min(480px, 110vw); }
   #consulting img { order: 0; }
   .gallery { overflow: auto; scroll-snap-type: x mandatory; scrollbar-width: none; justify-content: start; padding-inline: 8vw; }
   .gallery button { flex-basis: 50vw; scroll-snap-align: center; }
