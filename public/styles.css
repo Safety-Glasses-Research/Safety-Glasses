@@ -1,11 +1,11 @@
 @font-face {
   font-family: "Instrument Serif";
-  src: url("/assets/fonts/instrument-serif.woff2") format("woff2");
+  src: url("assets/fonts/instrument-serif.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: Inter;
-  src: url("/assets/fonts/inter.woff2") format("woff2");
+  src: url("assets/fonts/inter.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -169,6 +169,7 @@ dialog { border-radius: 12px; }
 body:has(dialog[open]) { overflow: hidden; }
 form .button { justify-self: start; }
 .status:empty { display: none; }
+.status a { overflow-wrap: anywhere; }
 #confirmation button { margin-top: 20px; }
 #project-detail .description { margin-top: 12px; white-space: pre-wrap; }
 #project-dialog { overflow-wrap: anywhere; }

@@ -77,6 +77,13 @@ for (const button of document.querySelectorAll('[data-contact]')) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submit.disabled) return;
+  if (form.action.startsWith('mailto:')) {
+    const { name, email, topic, message } = Object.fromEntries(new FormData(form));
+    const subject = encodeURIComponent('Safety Glasses — ' + topic);
+    const body = encodeURIComponent(`${message}\r\n\r\n${name}\r\n${email}`);
+    location.href = `${form.action}?subject=${subject}&body=${body}`;
+    return;
+  }
   submit.disabled = true;
   status.textContent = 'Sending…';
   try {

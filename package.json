@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node --test"
+    "build:pages": "node scripts/build-pages.mjs",
+    "test": "node scripts/build.mjs && node scripts/build-pages.mjs && node --test"
   }
 }

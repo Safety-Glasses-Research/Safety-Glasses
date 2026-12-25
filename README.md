@@ -2,6 +2,12 @@
 
 Safety Glasses is a research lab working on physical intelligence, robotics, hardware, and artificial intelligence. The site introduces the lab, explains its research, and accepts product quote requests and consulting inquiries.
 
+## GitHub Pages
+
+[Visit Safety Glasses](https://safety-glasses-research.github.io/Safety-Glasses/). Pushes to `main` run the tests and deploy `dist/pages/` through GitHub Actions. Run `npm run build:pages` to generate these static files locally.
+
+On GitHub Pages, contact and quote requests open a draft addressed to safetyglasses.research@gmail.com. Visitors send the message in their email app. The static build includes the example projects and has no database connection.
+
 ## Run locally
 
 Use Node.js 22.13 or newer. There are no packages to install.
@@ -19,7 +25,7 @@ npm test
 
 The build produces a Cloudflare Worker at `dist/server/index.js` with embedded web assets. Production storage uses the `DB` D1 binding. Apply the SQL migrations in `drizzle/` in order on that database. ChatGPT Sites applies them when deploying the packaged build.
 
-## Inquiries and sales
+## Inquiries and sales on the Worker
 
 The contact form posts to `/api/inquiries`. Review the `inquiries` table in the site's database for names, reply addresses, topics, messages and submission times. The site does not email notifications or collect payments. Sales start with a request for pricing and availability. Existing shared project links still open their original project details separately from the lab's products.
 

@@ -81,7 +81,12 @@ projectDialog.addEventListener('close', () => {
 
 const id = new URLSearchParams(location.search).get('project');
 try {
-  showProject(await getJson('/api/projects/' + encodeURIComponent(id)));
+  const catalog = document.querySelector('#project-dialog').dataset.catalog;
+  const project = catalog
+    ? (await getJson(catalog)).find(item => item.id === id)
+    : await getJson('/api/projects/' + encodeURIComponent(id));
+  if (!project) throw new Error('Project not found.');
+  showProject(project);
 } catch (error) {
   document.querySelector('#project-title').textContent = 'Shared project';
   document.querySelector('#project-detail').textContent = error.message;
