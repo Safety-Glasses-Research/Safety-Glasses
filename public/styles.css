@@ -136,6 +136,7 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
 }
 .feature { align-items: center; }
 .research .lede { margin-bottom: 26px; }
+.open-source { padding-block: clamp(60px, 7vw, 100px); border-top: 1px solid var(--line); }
 .standalone { min-height: calc(100svh - 172px); }
 .feature img { height: auto; aspect-ratio: 1.5; border-radius: 10px; }
 .feature p { margin-block: 20px 26px; max-width: 44ch; }

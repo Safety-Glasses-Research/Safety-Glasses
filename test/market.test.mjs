@@ -80,12 +80,15 @@ test('research, projects and consulting appear only on their own pages', async (
     assert.ok(page.includes(`href="/${slug}" aria-current="page"`));
     assert.ok(page.includes(`<button class="button button-small button-outline" type="button" data-contact="${topic}">`));
     assert.doesNotMatch(page, /id="hero-title"|id="about"/);
-    assert.equal(page.match(/<section /g).length, 1);
+    for (const other of ['research', 'projects', 'consulting']) {
+      assert.equal(page.includes(` id="${other}"`), other === slug);
+    }
     for (const [, path] of page.matchAll(/src="(\/assets\/[^"]+)"/g)) {
       assert.equal((await fetchSite(path)).status, 200, path);
     }
     assert.equal((await fetchSite('/' + slug, { method: 'HEAD' })).body, null);
   }
+  assert.match(await (await fetchSite('/projects')).text(), /id="open-source"/);
   const research = await (await fetchSite('/research')).text();
   for (const topic of ['Physical intelligence', 'Robotics', 'Hardware', 'Artificial intelligence']) {
     assert.ok(research.includes(`<summary>${topic}</summary>`));
