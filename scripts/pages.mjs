@@ -6,8 +6,9 @@ export const sections = {
     title: 'Research',
     description: 'Explore how we study physical intelligence, robotics, hardware, and artificial intelligence at Safety Glasses.',
   },
-  products: {
-    title: 'Products',
+  projects: {
+    title: 'Projects',
+    topic: 'Products',
     description: 'Request pricing and availability for robotics research and prototyping hardware from Safety Glasses.',
   },
   consulting: {
@@ -18,7 +19,7 @@ export const sections = {
 
 export function sectionPages(home) {
   const pages = {};
-  for (const [slug, { title, description }] of Object.entries(sections)) {
+  for (const [slug, { title, description, topic = title }] of Object.entries(sections)) {
     const section = readFileSync(new URL(`../sections/${slug}.html`, import.meta.url), 'utf8')
       .trim().replaceAll('\n', '\n    ');
 
@@ -27,7 +28,7 @@ export function sectionPages(home) {
       .replace(/<meta name="description" [^>]*>/, `<meta name="description" content="${description}">`)
       .replace(/<main [\s\S]*?<\/main>/, `<main id="main" class="standalone">\n    ${section}\n  </main>`)
       .replace(`href="/${slug}"`, `href="/${slug}" aria-current="page"`)
-      .replaceAll('data-contact="General"', `data-contact="${title}"`);
+      .replaceAll('data-contact="General"', `data-contact="${topic}"`);
   }
   return pages;
 }

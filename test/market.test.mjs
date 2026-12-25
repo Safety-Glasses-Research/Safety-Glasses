@@ -63,9 +63,9 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 
-test('research, products and consulting appear only on their own pages', async () => {
+test('research, projects and consulting appear only on their own pages', async () => {
   const home = await (await fetchSite('/')).text();
-  for (const [title, linkCount] of [['Research', 2], ['Products', 2], ['Consulting', 1]]) {
+  for (const [title, linkCount, topic = title] of [['Research', 2], ['Projects', 2, 'Products'], ['Consulting', 1]]) {
     const slug = title.toLowerCase();
     const links = home.match(new RegExp(`<a [^>]*href="/${slug}"[^>]*>`, 'g'));
     assert.ok(links.length >= linkCount);
@@ -78,7 +78,7 @@ test('research, products and consulting appear only on their own pages', async (
     assert.ok(page.includes(`<title>${title} — Safety Glasses</title>`));
     assert.ok(page.includes(`<h1 id="${slug}-title">${title}.</h1>`));
     assert.ok(page.includes(`href="/${slug}" aria-current="page"`));
-    assert.ok(page.includes(`data-contact="${title}"`));
+    assert.ok(page.includes(`<button class="button button-small button-outline" type="button" data-contact="${topic}">`));
     assert.doesNotMatch(page, /id="hero-title"|id="about"/);
     assert.equal(page.match(/<section /g).length, 1);
     for (const [, path] of page.matchAll(/src="(\/assets\/[^"]+)"/g)) {

@@ -8,7 +8,7 @@ const root = 'https://safety-glasses-research.github.io/Safety-Glasses/';
 const output = 'dist/pages';
 
 test('GitHub Pages links and assets resolve under the repository path', () => {
-  for (const route of ['', 'research/', 'products/', 'consulting/']) {
+  for (const route of ['', 'research/', 'projects/', 'consulting/']) {
     const html = readFileSync(join(output, route, 'index.html'), 'utf8');
     for (const [, link] of html.matchAll(/(?:href|src|data-catalog)="([^"]+)"/g)) {
       if (/^(https:|mailto:)/.test(link)) continue;

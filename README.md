@@ -27,7 +27,7 @@ The build produces a Cloudflare Worker at `dist/server/index.js` with embedded w
 
 ## Edit the pages
 
-The homepage is [public/index.html](public/index.html). The Research, Products and Consulting pages each have an HTML file in [sections/](sections) and share the homepage's header, footer and contact form. Their titles and descriptions are in [scripts/pages.mjs](scripts/pages.mjs).
+The homepage is [public/index.html](public/index.html). The Research, Projects and Consulting pages each have an HTML file in [sections/](sections) and share the homepage's header, footer and contact form. Their titles and descriptions are in [scripts/pages.mjs](scripts/pages.mjs).
 
 ## Inquiries and sales on the Worker
 
@@ -54,7 +54,7 @@ The News section below the gallery shows the newest date first. The published si
 
 ## Replace the photos
 
-Replace the JPEGs in [public/assets/photos](public/assets/photos) and edit the photo strip's alt text in [public/index.html](public/index.html). Its captions use the same alt text. The Products and Consulting photos are in [sections/](sections). Landscape images around 1400 pixels wide work well. The site displays the photos in grayscale and crops them to fit. Rebuild after replacing files.
+Replace the JPEGs in [public/assets/photos](public/assets/photos) and edit the photo strip's alt text in [public/index.html](public/index.html). Its captions use the same alt text. The Projects and Consulting photos are in [sections/](sections). Landscape images around 1400 pixels wide work well. The site displays the photos in grayscale and crops them to fit. Rebuild after replacing files.
 
 | Placement | Filename | Temporary photo credit |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Replace the JPEGs in [public/assets/photos](public/assets/photos) and edit the p
 | Photo strip, center | robot.jpg | [Franck V.](https://unsplash.com/photos/rDxP1tF3CmA) |
 | Photo strip, right | soldering.jpg | [Blaz Erzetic](https://unsplash.com/photos/rP30_20fDpw) |
 | Photo strip, far right | gripper.jpg | [Enchanted Tools](https://unsplash.com/photos/vJXjiHvW2vc) |
-| Products | components.jpg | [Ludovico Ceroseis](https://unsplash.com/photos/8hcIIZ8SoyU) |
+| Projects | components.jpg | [Ludovico Ceroseis](https://unsplash.com/photos/8hcIIZ8SoyU) |
 | Consulting | prototype.jpg | [Svitlanka Dlinnaya](https://unsplash.com/photos/Ou6MDRwsFOY) |
 
 ## License
