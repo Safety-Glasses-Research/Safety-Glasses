@@ -4,8 +4,9 @@ import { resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
 import { respond } from '../server/app.mjs';
+import { homePage } from './home.mjs';
 import { mediaType } from './media.mjs';
-import { sectionPages } from './pages.mjs';
+import { sectionPages, sections } from './pages.mjs';
 
 const root = resolve(import.meta.dirname, '../public');
 const databasePath = process.env.OPENBENCH_DB ?? resolve(import.meta.dirname, '../data/openbench.sqlite');
@@ -37,9 +38,10 @@ const server = createServer(async (incoming, outgoing) => {
       method: incoming.method, headers: incoming.headers, body, duplex: 'half',
     });
     const response = await respond(request, database, (pathname) => {
-      if (pathname === '/research' || pathname === '/products') {
-        const pages = sectionPages(readFileSync(resolve(root, 'index.html'), 'utf8'));
-        return { body: pages[pathname], type: mediaType('index.html') };
+      const isHome = pathname === '/index.html';
+      if (isHome || Object.hasOwn(sections, pathname.slice(1))) {
+        const home = homePage({ preview: true });
+        return { body: isHome ? home : sectionPages(home)[pathname], type: mediaType('index.html') };
       }
       const path = resolve(root, `.${pathname}`);
       const type = mediaType(path);
@@ -59,7 +61,7 @@ const server = createServer(async (incoming, outgoing) => {
     }
   } catch (error) {
     console.error(error);
-    outgoing.writeHead(500).end('Internal server error');
+    outgoing.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.message);
   }
 });
 server.listen(port, '127.0.0.1', () => console.log(`Safety Glasses is running at http://127.0.0.1:${server.address().port}`));

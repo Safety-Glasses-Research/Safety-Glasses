@@ -14,38 +14,45 @@ for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
 
-const gallery = document.querySelector('.gallery');
-if (gallery) {
-  const photos = [...gallery.querySelectorAll('img')];
-  const viewer = document.querySelector('#viewer');
-  let current = Math.floor(photos.length / 2);
+// The photo strip and the gallery share one viewer.
+const viewer = document.querySelector('#viewer');
+const strip = document.querySelector('.gallery');
+let photos = strip ? [...strip.querySelectorAll('img')] : [];
+let current = Math.floor(photos.length / 2);
 
-  function centerPhoto() {
-    const button = photos[current].parentElement;
-    gallery.scrollLeft = button.offsetLeft + (button.offsetWidth - gallery.clientWidth) / 2;
+function centerStrip() {
+  const button = photos[current]?.parentElement;
+  if (strip?.contains(button)) {
+    strip.scrollLeft = button.offsetLeft + (button.offsetWidth - strip.clientWidth) / 2;
   }
-  centerPhoto();
-
-  function showPhoto(index) {
-    current = (index + photos.length) % photos.length;
-    const photo = photos[current];
-    viewer.querySelector('img').src = photo.src;
-    viewer.querySelector('span').textContent = photo.alt;
-    if (!viewer.open) viewer.showModal();
-  }
-
-  photos.forEach((photo, index) => {
-    photo.parentElement.addEventListener('click', () => showPhoto(index));
-  });
-  for (const control of viewer.querySelectorAll('[data-step]')) {
-    control.addEventListener('click', () => showPhoto(current + Number(control.dataset.step)));
-  }
-  viewer.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') showPhoto(current - 1);
-    if (event.key === 'ArrowRight') showPhoto(current + 1);
-  });
-  viewer.addEventListener('close', centerPhoto);
 }
+centerStrip();
+
+function showPhoto(index) {
+  current = (index + photos.length) % photos.length;
+  const photo = photos[current];
+  viewer.querySelector('img').src = photo.src;
+  viewer.querySelector('span').textContent = photo.alt;
+  if (!viewer.open) viewer.showModal();
+}
+
+for (const group of document.querySelectorAll('.gallery, .tiles')) {
+  const images = [...group.querySelectorAll('img')];
+  images.forEach((photo, index) => {
+    photo.parentElement.addEventListener('click', () => {
+      photos = images;
+      showPhoto(index);
+    });
+  });
+}
+for (const control of viewer.querySelectorAll('[data-step]')) {
+  control.addEventListener('click', () => showPhoto(current + Number(control.dataset.step)));
+}
+viewer.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') showPhoto(current - 1);
+  if (event.key === 'ArrowRight') showPhoto(current + 1);
+});
+viewer.addEventListener('close', centerStrip);
 
 const contact = document.querySelector('#contact');
 const form = document.querySelector('#inquiry');

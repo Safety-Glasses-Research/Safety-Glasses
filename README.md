@@ -25,21 +25,44 @@ npm test
 
 The build produces a Cloudflare Worker at `dist/server/index.js` with embedded web assets. Production storage uses the `DB` D1 binding. Apply the SQL migrations in `drizzle/` in order on that database. ChatGPT Sites applies them when deploying the packaged build.
 
+## Edit the pages
+
+The homepage is [public/index.html](public/index.html). The Research, Products and Consulting pages each have an HTML file in [sections/](sections) and share the homepage's header, footer and contact form. Their titles and descriptions are in [scripts/pages.mjs](scripts/pages.mjs).
+
 ## Inquiries and sales on the Worker
 
 The contact form posts to `/api/inquiries`. Review the `inquiries` table in the site's database for names, reply addresses, topics, messages and submission times. The site does not email notifications or collect payments. Sales start with a request for pricing and availability. Existing shared project links still open their original project details separately from the lab's products.
 
+## Add images to the gallery
+
+Put images in [public/assets/gallery](public/assets/gallery) and refresh the local site. They appear in the Gallery section below About the lab. JPG, PNG, WebP, GIF and SVG files work. Convert HEIC photos from an iPhone to JPG first.
+
+The file name becomes the caption, so `hopping-leg.jpg` is captioned "Hopping leg". Images are sorted by file name. Start names with a number to choose the order, as in `01-hopping-leg.jpg`. The number is left out of the caption.
+
+Resize large photos to around 1600 pixels wide so the page loads quickly. The published site leaves out the section while the folder is empty.
+
+## Add news
+
+Write updates in [sections/news.md](sections/news.md) and refresh the local site. Start each one with `##`, the date and a headline:
+
+```md
+## 2026-01-31 Your headline
+Write the update here. Add a link like [this](https://example.com).
+```
+
+The News section below the gallery shows the newest date first. The published site leaves out the section until there is an update.
+
 ## Replace the photos
 
-Replace the JPEGs in [public/assets/photos](public/assets/photos) and edit their alt text in [public/index.html](public/index.html). Gallery captions use the same alt text. Landscape images around 1400 pixels wide work well. The site displays the photos in grayscale and crops them to fit. Rebuild after replacing files.
+Replace the JPEGs in [public/assets/photos](public/assets/photos) and edit the photo strip's alt text in [public/index.html](public/index.html). Its captions use the same alt text. The Products and Consulting photos are in [sections/](sections). Landscape images around 1400 pixels wide work well. The site displays the photos in grayscale and crops them to fit. Rebuild after replacing files.
 
 | Placement | Filename | Temporary photo credit |
 | --- | --- | --- |
-| Gallery, far left | circuit.jpg | [Adrien](https://unsplash.com/photos/CKJipDZ7rTg) |
-| Gallery, left | automation.jpg | [Testalize.me](https://unsplash.com/photos/9xHsWmh3m_4) |
-| Gallery, center | robot.jpg | [Franck V.](https://unsplash.com/photos/rDxP1tF3CmA) |
-| Gallery, right | soldering.jpg | [Blaz Erzetic](https://unsplash.com/photos/rP30_20fDpw) |
-| Gallery, far right | gripper.jpg | [Enchanted Tools](https://unsplash.com/photos/vJXjiHvW2vc) |
+| Photo strip, far left | circuit.jpg | [Adrien](https://unsplash.com/photos/CKJipDZ7rTg) |
+| Photo strip, left | automation.jpg | [Testalize.me](https://unsplash.com/photos/9xHsWmh3m_4) |
+| Photo strip, center | robot.jpg | [Franck V.](https://unsplash.com/photos/rDxP1tF3CmA) |
+| Photo strip, right | soldering.jpg | [Blaz Erzetic](https://unsplash.com/photos/rP30_20fDpw) |
+| Photo strip, far right | gripper.jpg | [Enchanted Tools](https://unsplash.com/photos/vJXjiHvW2vc) |
 | Products | components.jpg | [Ludovico Ceroseis](https://unsplash.com/photos/8hcIIZ8SoyU) |
 | Consulting | prototype.jpg | [Svitlanka Dlinnaya](https://unsplash.com/photos/Ou6MDRwsFOY) |
 

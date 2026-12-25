@@ -48,12 +48,7 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.match(page, /<title>Safety Glasses/);
   assert.match(page, /Physical Intelligence Research Lab/);
   assert.doesNotMatch(page, /Post a project/);
-  for (const topic of ['Physical intelligence', 'Robotics', 'Hardware', 'Artificial intelligence']) {
-    assert.ok(page.includes(`<summary>${topic}</summary>`));
-  }
-  for (const target of ['about', 'consulting']) {
-    assert.ok(page.includes(`href="/#${target}"`) && page.includes(`id="${target}"`));
-  }
+  assert.ok(page.includes('href="/#about"') && page.includes('id="about"'));
   for (const [, path] of page.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) {
     assert.equal((await fetchSite(path)).status, 200, path);
   }
@@ -68,14 +63,14 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 
-test('navigation and hero links load dedicated research and product pages in the same tab', async () => {
+test('research, products and consulting appear only on their own pages', async () => {
   const home = await (await fetchSite('/')).text();
-  for (const title of ['Research', 'Products']) {
+  for (const [title, linkCount] of [['Research', 2], ['Products', 2], ['Consulting', 1]]) {
     const slug = title.toLowerCase();
     const links = home.match(new RegExp(`<a [^>]*href="/${slug}"[^>]*>`, 'g'));
-    assert.equal(links.length, 2);
+    assert.ok(links.length >= linkCount);
     for (const link of links) assert.doesNotMatch(link, /target=/);
-    assert.ok(!home.includes(`href="#${slug}"`));
+    assert.ok(!home.includes(`#${slug}"`) && !home.includes(`id="${slug}"`));
     const response = await fetchSite('/' + slug);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('Content-Type'), /^text\/html/);
@@ -84,9 +79,16 @@ test('navigation and hero links load dedicated research and product pages in the
     assert.ok(page.includes(`<h1 id="${slug}-title">${title}.</h1>`));
     assert.ok(page.includes(`href="/${slug}" aria-current="page"`));
     assert.ok(page.includes(`data-contact="${title}"`));
-    assert.doesNotMatch(page, /id="hero-title"|id="about"|id="consulting"/);
+    assert.doesNotMatch(page, /id="hero-title"|id="about"/);
     assert.equal(page.match(/<section /g).length, 1);
+    for (const [, path] of page.matchAll(/src="(\/assets\/[^"]+)"/g)) {
+      assert.equal((await fetchSite(path)).status, 200, path);
+    }
     assert.equal((await fetchSite('/' + slug, { method: 'HEAD' })).body, null);
+  }
+  const research = await (await fetchSite('/research')).text();
+  for (const topic of ['Physical intelligence', 'Robotics', 'Hardware', 'Artificial intelligence']) {
+    assert.ok(research.includes(`<summary>${topic}</summary>`));
   }
 });
 

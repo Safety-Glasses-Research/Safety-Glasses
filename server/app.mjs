@@ -18,7 +18,13 @@ export async function respond(request, database, assets) {
   }
 
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405 });
-  const asset = await assets(pathname === '/' ? '/index.html' : pathname);
+  let path;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return new Response('Page not found', { status: 404 });
+  }
+  const asset = await assets(path === '/' ? '/index.html' : path);
   if (!asset) return new Response('Page not found', { status: 404 });
   return new Response(request.method === 'HEAD' ? null : asset.body, {
     headers: { ...headers, 'Content-Type': asset.type },

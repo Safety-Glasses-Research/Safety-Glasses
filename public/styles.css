@@ -92,8 +92,8 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
 .hero .actions { margin-top: 28px; justify-content: center; gap: 12px; }
 
 .gallery { display: flex; justify-content: center; gap: clamp(10px, 1.2vw, 22px); overflow: clip; }
-.gallery button {
-  flex: 0 0 26vw;
+.gallery button { flex: 0 0 26vw; }
+.gallery button, .tiles > * {
   border: 0;
   border-radius: 10px;
   background: var(--surface);
@@ -102,21 +102,30 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
   cursor: zoom-in;
   aspect-ratio: 1.42;
 }
-.gallery button:focus-visible { outline-offset: -5px; outline-color: white; position: relative; }
-.gallery img, .feature img, #viewer img { display: block; width: 100%; filter: grayscale(1); }
-.gallery img, .feature img { height: 100%; object-fit: cover; }
-.gallery img { transition: transform .4s; }
+:is(.gallery, .tiles) button:focus-visible { outline-offset: -5px; outline-color: white; position: relative; }
+.gallery img, .tiles img, .feature img, #viewer img { display: block; width: 100%; filter: grayscale(1); }
+.gallery img, .tiles img, .feature img { height: 100%; object-fit: cover; }
+.gallery img, .tiles img { transition: transform .4s; }
 @media (hover:hover) {
-  .gallery button:hover img { transform: scale(1.045); }
+  :is(.gallery, .tiles) button:hover img { transform: scale(1.045); }
 }
 
-.about { border-bottom: 1px solid var(--line); padding-block: clamp(64px, 9vw, 116px); }
+.about { padding-block: clamp(64px, 9vw, 116px); }
 .about h2 { margin-bottom: 33px; }
 .about p + p { margin-top: 16px; }
 .about-inner { display: flex; align-items: center; justify-content: center; gap: clamp(48px, 10vw, 150px); }
 .build { margin: 0; display: grid; justify-items: center; gap: 18px; }
 .build img { display: block; width: auto; height: clamp(440px, 46vw, 640px); }
 .build figcaption { max-width: 26ch; font-size: .8125rem; color: var(--mute); text-align: center; text-wrap: balance; }
+
+.showcase, .news { padding-bottom: clamp(64px, 9vw, 116px); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.2vw, 22px); margin-top: 33px; }
+.tiles span { cursor: auto; }
+.news h2 { margin-bottom: 33px; }
+.news article { display: grid; grid-template-columns: 1fr 3fr; gap: 8px 24px; padding-block: 24px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.news article > :first-child { padding-top: 4px; font-size: .9375rem; color: var(--mute); }
+.news h3 { font-size: clamp(1.0625rem, 1.7vw, 1.375rem); font-weight: 500; line-height: 1.4; letter-spacing: -.03em; }
+.news p { margin-top: 10px; max-width: 62ch; color: var(--mute); }
 
 .research, .feature {
   display: grid;
@@ -125,10 +134,9 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
   gap: 8%;
   padding-block: clamp(60px, 7vw, 100px);
 }
-.feature { border-top: 1px solid var(--line); align-items: center; }
+.feature { align-items: center; }
 .research .lede { margin-bottom: 26px; }
 .standalone { min-height: calc(100svh - 172px); }
-.standalone .feature { border-top: none; }
 .feature img { height: auto; aspect-ratio: 1.5; border-radius: 10px; }
 .feature p { margin-block: 20px 26px; max-width: 44ch; }
 #consulting img { order: 1; }
@@ -176,7 +184,7 @@ form .button { justify-self: start; }
 .share-url { width: 100%; max-width: 35ch; border: 1px solid var(--line); padding: 8px; }
 
 #viewer { width: min(94vw, 1024px); padding: 0; border: none; }
-#viewer img { object-fit: contain; max-height: 75dvh; background: var(--ink); }
+#viewer img { object-fit: contain; max-height: 75dvh; background: var(--surface); }
 #viewer .close { position: absolute; top: 14px; right: 14px; width: 40px; background: white; z-index: 1; }
 .viewer-controls { display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 8px; }
 .viewer-controls button { border: none; background: none; font-size: 1.75rem; width: 48px; }
@@ -194,6 +202,8 @@ form .button { justify-self: start; }
   .about-inner { flex-direction: column; align-items: stretch; gap: 48px; max-width: 610px; }
   .build img { height: min(480px, 110vw); }
   #consulting img { order: 0; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .news article { grid-template-columns: 1fr; }
   .gallery { overflow: auto; scroll-snap-type: x mandatory; scrollbar-width: none; justify-content: start; padding-inline: 8vw; }
   .gallery button { flex-basis: 50vw; scroll-snap-align: center; }
 }
@@ -220,5 +230,5 @@ form .button { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .gallery img { transition: none; }
+  .button, .gallery img, .tiles img { transition: none; }
 }

@@ -1,11 +1,12 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { examples } from '../server/market.mjs';
+import { homePage } from './home.mjs';
 import { sectionPages } from './pages.mjs';
 
 const output = 'dist/pages';
 const email = 'safetyglasses.research@gmail.com';
-const home = readFileSync('public/index.html', 'utf8');
+const home = homePage();
 const sections = sectionPages(home);
 
 // Keep the Worker, database and hosting configuration out of the Pages artifact.

@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { homePage } from './home.mjs';
 import { mediaType } from './media.mjs';
 import { sectionPages } from './pages.mjs';
 
@@ -10,8 +11,8 @@ const assets = Object.fromEntries(
   ])
 );
 
-const pages = sectionPages(readFileSync('public/index.html', 'utf8'));
-for (const [route, html] of Object.entries(pages)) {
+const home = homePage();
+for (const [route, html] of Object.entries({ '/index.html': home, ...sectionPages(home) })) {
   assets[route] = { base64: Buffer.from(html).toString('base64'), type: mediaType('index.html') };
 }
 
