@@ -27,7 +27,7 @@ The build produces a Cloudflare Worker at `dist/server/index.js` with embedded w
 
 ## Edit the pages
 
-The homepage is [public/index.html](public/index.html). The Research, Projects and Consulting pages each have an HTML file in [sections/](sections) and share the homepage's header, footer and contact form. Their titles and descriptions are in [scripts/pages.mjs](scripts/pages.mjs).
+The homepage is [public/index.html](public/index.html). The Research, Projects, Consulting and Blog pages each have an HTML file in [sections/](sections) and share the homepage's header, footer and contact form. Their titles and descriptions are in [scripts/pages.mjs](scripts/pages.mjs).
 
 ## Inquiries and sales on the Worker
 
@@ -51,6 +51,10 @@ Write the update here. Add a link like [this](https://example.com).
 ```
 
 The News section below the gallery shows the newest date first. The published site leaves out the section until there is an update.
+
+## Write blog posts
+
+Add posts to [sections/blog.md](sections/blog.md) in the same format as news. The Blog page shows every post in full, newest date first.
 
 ## Replace the photos
 

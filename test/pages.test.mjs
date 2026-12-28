@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fillHome, newsArticles } from '../scripts/home.mjs';
+import { datedEntries } from '../scripts/entries.mjs';
+import { fillHome } from '../scripts/home.mjs';
+import { blogPosts } from '../scripts/pages.mjs';
 
 const root = 'https://safety-glasses-research.github.io/Safety-Glasses/';
 const output = 'dist/pages';
 
 test('GitHub Pages links and assets resolve under the repository path', () => {
-  for (const route of ['', 'research/', 'projects/', 'consulting/']) {
+  for (const route of ['', 'research/', 'projects/', 'consulting/', 'blog/']) {
     const html = readFileSync(join(output, route, 'index.html'), 'utf8');
     for (const [, link] of html.matchAll(/(?:href|src|data-catalog)="([^"]+)"/g)) {
       if (/^(https:|mailto:)/.test(link)) continue;
@@ -46,13 +48,13 @@ See [the paper](https://example.com/a?b=1&c=2) or [our research](/research).
 
 ## 2026-02-01: Second
 `;
-  const [latest, earlier, ...others] = newsArticles(news);
+  const [latest, earlier, ...others] = datedEntries(news, 'sections/news.md');
   assert.equal(others.length, 0);
   assert.ok(latest.includes('<time datetime="2026-02-01">February 1, 2026</time>') && latest.includes('<h3>Second</h3>'));
   assert.ok(earlier.includes('<h3>First &#60;hop&#62;</h3>') && earlier.includes('<p>One paragraph.</p>'));
   assert.ok(earlier.includes('<a href="https://example.com/a?b=1&#38;c=2">the paper</a> or <a href="/research">our research</a>.'));
   for (const heading of ['No date', '2026-02-30 Impossible', '2026-01-31']) {
-    assert.throws(() => newsArticles(`## ${heading}\n`), /sections\/news\.md/);
+    assert.throws(() => datedEntries(`## ${heading}\n`, 'sections/news.md'), /sections\/news\.md/);
   }
 });
 
@@ -63,4 +65,11 @@ test('gallery and news follow About, and appear empty only in the local preview'
   assert.match(published, /id="about"/);
   const preview = fillHome(source, empty, true);
   assert.match(preview, /id="about"[\s\S]*id="gallery"[\s\S]*public\/assets\/gallery[\s\S]*id="news"[\s\S]*sections\/news\.md/);
+});
+
+test('the blog lists posts under page-level headings and has a message while empty', () => {
+  assert.match(blogPosts('<!-- instructions -->'), /^<p class="lede">/);
+  const posts = blogPosts('## 2026-01-31 Older\nText.\n\n## 2026-02-01 Newer\nText.\n');
+  assert.match(posts, /<h2>Newer<\/h2>[\s\S]*<h2>Older<\/h2>/);
+  assert.throws(() => blogPosts('## Undated\n'), /sections\/blog\.md/);
 });

@@ -63,9 +63,9 @@ test('serves the launch page, brand mark, and script from the Worker', async () 
   assert.equal((await fetchSite('/app.js')).headers.get('Content-Type'), 'text/javascript; charset=utf-8');
 });
 
-test('research, projects and consulting appear only on their own pages', async () => {
+test('research, projects, consulting and blog appear only on their own pages', async () => {
   const home = await (await fetchSite('/')).text();
-  for (const [title, linkCount, topic = title] of [['Research', 2], ['Projects', 2, 'Products'], ['Consulting', 1]]) {
+  for (const [title, linkCount, topic = title] of [['Research', 2], ['Projects', 2, 'Products'], ['Consulting', 1], ['Blog', 1, 'General']]) {
     const slug = title.toLowerCase();
     const links = home.match(new RegExp(`<a [^>]*href="/${slug}"[^>]*>`, 'g'));
     assert.ok(links.length >= linkCount);
@@ -80,7 +80,7 @@ test('research, projects and consulting appear only on their own pages', async (
     assert.ok(page.includes(`href="/${slug}" aria-current="page"`));
     assert.ok(page.includes(`<button class="button button-small button-outline" type="button" data-contact="${topic}">`));
     assert.doesNotMatch(page, /id="hero-title"|id="about"/);
-    for (const other of ['research', 'projects', 'consulting']) {
+    for (const other of ['research', 'projects', 'consulting', 'blog']) {
       assert.equal(page.includes(` id="${other}"`), other === slug);
     }
     for (const [, path] of page.matchAll(/src="(\/assets\/[^"]+)"/g)) {
