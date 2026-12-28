@@ -35,7 +35,7 @@ The contact form posts to `/api/inquiries`. Review the `inquiries` table in the 
 
 ## Add images to the gallery
 
-Put images in [public/assets/gallery](public/assets/gallery) and refresh the local site. They appear in the Gallery section below About the lab. JPG, PNG, WebP, GIF and SVG files work. Convert HEIC photos from an iPhone to JPG first.
+Put images in [public/assets/gallery](public/assets/gallery) and refresh the local site. They appear in the Gallery section on the homepage, below What we study. JPG, PNG, WebP, GIF and SVG files work. Convert HEIC photos from an iPhone to JPG first.
 
 The file name becomes the caption, so `hopping-leg.jpg` is captioned "Hopping leg". Images are sorted by file name. Start names with a number to choose the order, as in `01-hopping-leg.jpg`. The number is left out of the caption.
 
@@ -50,11 +50,36 @@ Write updates in [sections/news.md](sections/news.md) and refresh the local site
 Write the update here. Add a link like [this](https://example.com).
 ```
 
-The News section below the gallery shows the newest date first. The published site leaves out the section until there is an update.
+The News section at the end of the homepage shows the newest date first. The published site leaves out the section until there is an update.
 
 ## Write blog posts
 
-Add posts to [sections/blog.md](sections/blog.md) in the same format as news. The Blog page shows every post in full, newest date first.
+Add posts to [sections/blog.md](sections/blog.md), each starting with `##`, the date and a title:
+
+```md
+## 2026-01-31 Your title
+By: Your Name, Another Name
+Paper: https://example.com/paper.pdf
+Code: https://example.com/code
+Data: https://example.com/data
+
+The opening paragraph is also the summary shown in lists.
+
+### A subheading
+Add a link like [this](https://example.com).
+
+- Start list items with a dash
+
+![Write the caption here](/assets/blog/photo.jpg)
+```
+
+The `By`, `Paper`, `Code` and `Data` lines are optional. Put images in `public/assets/blog`. The first image is also the thumbnail on the homepage.
+
+Each post gets its own page with a link to share and a BibTeX citation. The Blog page lists every post, and the homepage shows the latest three once there is one. The date and title set the page's address, so changing them later breaks links people have saved.
+
+## RSS feed
+
+The site publishes news and blog posts at `/feed.xml`. Its links and the citations use the address in [scripts/posts.mjs](scripts/posts.mjs). Update that address if the site moves.
 
 ## Replace the photos
 

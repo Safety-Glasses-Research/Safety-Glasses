@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { homePage } from './home.mjs';
 import { mediaType } from './media.mjs';
-import { sectionPages } from './pages.mjs';
+import { feedXml, sectionPages } from './pages.mjs';
 
 const assets = Object.fromEntries(
   readdirSync('public', { recursive: true }).filter(mediaType).map(file => [
@@ -15,6 +15,7 @@ const home = homePage();
 for (const [route, html] of Object.entries({ '/index.html': home, ...sectionPages(home) })) {
   assets[route] = { base64: Buffer.from(html).toString('base64'), type: mediaType('index.html') };
 }
+assets['/feed.xml'] = { base64: Buffer.from(feedXml()).toString('base64'), type: mediaType('feed.xml') };
 
 const market = readFileSync('server/market.mjs', 'utf8').replaceAll(/^export /gm, '');
 const app = readFileSync('server/app.mjs', 'utf8').replace(/^import.*\n/, '').replaceAll(/^export /gm, '');

@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { respond } from '../server/app.mjs';
 import { homePage } from './home.mjs';
 import { mediaType } from './media.mjs';
-import { sectionPages, sections } from './pages.mjs';
+import { feedXml, sectionPages, sections } from './pages.mjs';
 
 const root = resolve(import.meta.dirname, '../public');
 const databasePath = process.env.OPENBENCH_DB ?? resolve(import.meta.dirname, '../data/openbench.sqlite');
@@ -39,10 +39,12 @@ const server = createServer(async (incoming, outgoing) => {
     });
     const response = await respond(request, database, (pathname) => {
       const isHome = pathname === '/index.html';
-      if (isHome || Object.hasOwn(sections, pathname.slice(1))) {
+      if (isHome || Object.hasOwn(sections, pathname.slice(1)) || pathname.startsWith('/blog/')) {
         const home = homePage({ preview: true });
-        return { body: isHome ? home : sectionPages(home)[pathname], type: mediaType('index.html') };
+        const body = isHome ? home : sectionPages(home)[pathname];
+        return body ? { body, type: mediaType('index.html') } : null;
       }
+      if (pathname === '/feed.xml') return { body: feedXml(), type: mediaType(pathname) };
       const path = resolve(root, `.${pathname}`);
       const type = mediaType(path);
       if (!path.startsWith(root + sep) || !type) return null;

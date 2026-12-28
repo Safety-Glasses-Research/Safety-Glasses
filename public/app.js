@@ -10,6 +10,25 @@ document.querySelector('header').addEventListener('keydown', event => {
 });
 document.querySelector('nav').addEventListener('click', () => menu.ariaExpanded = 'false');
 
+// Links from the homepage open the matching topic on the Research page.
+const target = document.getElementById(location.hash.slice(1));
+if (target?.matches('details')) target.open = true;
+
+// "data-copy" copies the page's address, or the text of the element it names.
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const label = button.textContent;
+  const { copy } = button.dataset;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy ? document.querySelector(copy).textContent : location.href.split('#')[0]);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Unable to copy';
+    }
+    setTimeout(() => button.textContent = label, 2000);
+  });
+}
+
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }

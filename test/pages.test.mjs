@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { datedEntries } from '../scripts/entries.mjs';
 import { fillHome } from '../scripts/home.mjs';
-import { blogPosts } from '../scripts/pages.mjs';
+import { postPages } from '../scripts/pages.mjs';
+import { bibtex, feed, postList, readPosts } from '../scripts/posts.mjs';
 
 const root = 'https://safety-glasses-research.github.io/Safety-Glasses/';
 const output = 'dist/pages';
 
 test('GitHub Pages links and assets resolve under the repository path', () => {
-  for (const route of ['', 'research/', 'projects/', 'consulting/', 'blog/']) {
+  const routes = readdirSync(output, { recursive: true }).filter(file => file.endsWith('index.html'))
+    .map(file => file === 'index.html' ? '' : dirname(file) + '/');
+  for (const route of ['', 'research/', 'projects/', 'consulting/', 'blog/']) assert.ok(routes.includes(route), route);
+  for (const route of routes) {
     const html = readFileSync(join(output, route, 'index.html'), 'utf8');
     for (const [, link] of html.matchAll(/(?:href|src|data-catalog)="([^"]+)"/g)) {
       if (/^(https:|mailto:)/.test(link)) continue;
@@ -22,8 +26,10 @@ test('GitHub Pages links and assets resolve under the repository path', () => {
     assert.match(html, /action="mailto:safetyglasses\.research@gmail\.com"/);
     assert.match(html, /Open email draft/);
     assert.doesNotMatch(html, /\/api\//);
-    if (route) assert.ok(html.includes(`href="../${route}" aria-current="page"`));
+    if (route && !route.startsWith('blog/2')) assert.ok(html.includes(`href="../${route}" aria-current="page"`));
   }
+  assert.match(readFileSync(join(output, 'index.html'), 'utf8'), /href="\.\/research\/#robotics"/);
+  assert.match(readFileSync(join(output, 'research/index.html'), 'utf8'), /<details id="robotics"/);
   const catalog = JSON.parse(readFileSync(join(output, 'projects.json'), 'utf8'));
   assert.ok(catalog.some(project => project.id === 'example-split'));
 });
@@ -67,9 +73,65 @@ test('gallery and news follow About, and appear empty only in the local preview'
   assert.match(preview, /id="about"[\s\S]*id="gallery"[\s\S]*public\/assets\/gallery[\s\S]*id="news"[\s\S]*sections\/news\.md/);
 });
 
-test('the blog lists posts under page-level headings and has a message while empty', () => {
-  assert.match(blogPosts('<!-- instructions -->'), /^<p class="lede">/);
-  const posts = blogPosts('## 2026-01-31 Older\nText.\n\n## 2026-02-01 Newer\nText.\n');
-  assert.match(posts, /<h2>Newer<\/h2>[\s\S]*<h2>Older<\/h2>/);
-  assert.throws(() => blogPosts('## Undated\n'), /sections\/blog\.md/);
+const blog = `## 2026-01-31 Older
+Text.
+
+## 2026-02-01 A robot’s "50% $& <grip>"
+By: Ada One, Grace Two and Alan Three
+Paper: https://example.com/p?a=1&b=2
+Code: /projects
+
+Opening with [a link](https://example.com).
+
+### What we did
+Steps:
+- First
+- Second
+
+![A gripper](/assets/photos/gripper.jpg)
+`;
+
+test('the blog lists linked summaries and has a message while empty', () => {
+  assert.match(postList(readPosts('<!-- instructions -->')), /^<p class="lede">/);
+  const list = postList(readPosts(blog));
+  assert.match(list, /<h2><a href="\/blog\/2026-02-01-a-robots-50-grip">[\s\S]*<p>Opening with a link\.<\/p>[\s\S]*2026-01-31-older/);
+  assert.doesNotMatch(list, /What we did/);
+  for (const text of ['## Undated\n', '## 2026-01-31 Bad link\nPaper: soon\n', '## 2026-01-31 Bad image\n![Photo](photo.jpg)\n', '## 2026-01-31 Same\n## 2026-01-31 Same\n']) {
+    assert.throws(() => readPosts(text), /sections\/blog\.md/);
+  }
+});
+
+test('each post has its own page with authors, resources and a citation', () => {
+  const posts = readPosts(blog);
+  const pages = postPages(source, posts);
+  assert.deepEqual(Object.keys(pages), ['/blog/2026-02-01-a-robots-50-grip', '/blog/2026-01-31-older']);
+  const page = pages['/blog/2026-02-01-a-robots-50-grip'];
+  assert.ok(page.includes('<title>A robot’s &#34;50% $&#38; &#60;grip&#62;&#34; — Safety Glasses</title>'));
+  assert.ok(page.includes('<meta name="description" content="Opening with a link.">'));
+  assert.ok(page.includes('Ada One, Grace Two, Alan Three</p>'));
+  assert.ok(page.includes('href="https://example.com/p?a=1&#38;b=2">Paper</a>') && page.includes('href="/projects">Code</a>'));
+  assert.ok(page.includes('<h2>What we did</h2>') && page.includes('<p>Steps:</p>') && page.includes('<ul><li>First</li><li>Second</li></ul>'));
+  assert.ok(page.includes('<figcaption>A gripper</figcaption>'));
+  assert.match(page, /href="\/blog" aria-current="true"/);
+
+  const citation = bibtex(posts[0]);
+  assert.ok(citation.includes('title = {{A robot’s "50\\% \\$\\& <grip>"}}'));
+  assert.ok(citation.includes('author = {Ada One and Grace Two and Alan Three}') && citation.includes('month = feb'));
+  assert.ok(citation.includes(`url = {${root}blog/2026-02-01-a-robots-50-grip/}`));
+  assert.ok(bibtex(posts[1]).includes('author = {{Safety Glasses}}'));
+});
+
+test('the homepage previews the three latest posts and leaves the section out while empty', () => {
+  const posts = [1, 2, 3, 4].map(day => `## 2026-01-0${day} Post ${day}\nText.\n`).join('\n');
+  const page = fillHome(source, { images: [], news: '', posts });
+  assert.match(page, /id="posts"[\s\S]*Post 4[\s\S]*Post 3[\s\S]*Post 2/);
+  assert.doesNotMatch(page, /Post 1/);
+  assert.doesNotMatch(fillHome(source, { images: [], news: '' }), /id="posts"/);
+});
+
+test('the feed combines posts and news with full addresses, newest first', () => {
+  const xml = feed({ posts: readPosts(blog), news: '## 2026-02-02 Launch & more\nHello.\n' });
+  assert.match(xml, /Launch &#38; more[\s\S]*50%[\s\S]*Older/);
+  assert.ok(xml.includes(`<link>${root}blog/2026-01-31-older/</link>`) && xml.includes(`<link>${root}#news</link>`));
+  assert.ok(xml.includes('<pubDate>Mon, 02 Feb 2026 00:00:00 GMT</pubDate>'));
 });

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'node:path';
 import { article, datedEntries, escapeHtml } from './entries.mjs';
 import { mediaType } from './media.mjs';
+import { postCards, readPosts } from './posts.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -24,21 +25,27 @@ function fillSection(home, id, content) {
 }
 
 // Empty sections explain how to fill them in the local preview and are left out of the published site.
-export function fillHome(home, { images, news }, preview = false) {
+export function fillHome(home, { images, news, posts = '' }, preview = false) {
   const tiles = galleryTiles(images);
   const articles = datedEntries(news, 'sections/news.md');
+  const latest = postCards(readPosts(posts).slice(0, 3));
   const gallery = tiles.length
     ? `<div class="tiles">\n        ${tiles.join('\n        ')}\n      </div>`
     : preview && `<p class="lede">Add images to public/assets/gallery, then refresh this page.</p>\n      <div class="tiles">${'<span></span>'.repeat(6)}</div>`;
   const updates = articles.length
     ? articles.join('\n      ')
     : preview && article('<span>Date</span>', 'Your headline', '<p>Add updates to sections/news.md, then refresh this page.</p>');
-  return fillSection(fillSection(home, 'gallery', gallery), 'news', updates);
+  const cards = latest
+    ? `<div class="cards">\n        ${latest}\n      </div>`
+    : preview && '<p class="lede">Add posts to sections/blog.md, then refresh this page.</p>';
+  return Object.entries({ gallery, posts: cards, news: updates })
+    .reduce((page, [id, content]) => fillSection(page, id, content), home);
 }
 
 export function homePage({ preview = false } = {}) {
   return fillHome(read('public/index.html'), {
     images: readdirSync(new URL('../public/assets/gallery', import.meta.url)),
     news: read('sections/news.md'),
+    posts: read('sections/blog.md'),
   }, preview);
 }
