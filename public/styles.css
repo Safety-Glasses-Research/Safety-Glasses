@@ -138,6 +138,8 @@ h2 { font-size: clamp(2.35rem, 4.7vw, 4.05rem); line-height: .98; }
 .card h3 { font: 500 1.125rem/1.35 var(--sans); letter-spacing: -.03em; }
 .card p, .card time { font-size: .9375rem; color: var(--mute); }
 .card img { display: block; width: calc(100% + 44px); margin: -22px -22px 10px; aspect-ratio: 1.6; object-fit: cover; border-radius: 9px 9px 0 0; filter: grayscale(1); }
+.compact { max-width: 305px; }
+.compact img { height: auto; aspect-ratio: 2; filter: none; }
 
 .post { max-width: 720px; padding-block: clamp(48px, 6vw, 84px); overflow-wrap: anywhere; }
 .post h1 { margin-top: 20px; font-size: clamp(2.35rem, 4.7vw, 4.05rem); text-wrap: balance; }
