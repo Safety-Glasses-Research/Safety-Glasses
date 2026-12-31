@@ -6,7 +6,7 @@ Leave a blank line between paragraphs. The newest date is shown first. For examp
 Write the update here. Add a link like [this](https://example.com).
 -->
 
-## 2026-12-28 Mechdraw is now open source
+## 2026-12-31 Mechdraw is now open source
 [Mechdraw](https://github.com/SakethGG/Drawings-for-Mechanical-Engineers) turns a CAD assembly into a checked set of engineering drawings.
 
 ## 2026-12-28 Blueprint is now open source
