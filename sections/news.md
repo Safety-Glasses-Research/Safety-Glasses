@@ -6,5 +6,11 @@ Leave a blank line between paragraphs. The newest date is shown first. For examp
 Write the update here. Add a link like [this](https://example.com).
 -->
 
+## 2026-12-28 Mechdraw is now open source
+[Mechdraw](https://github.com/SakethGG/Drawings-for-Mechanical-Engineers) turns a CAD assembly into a checked set of engineering drawings.
+
+## 2026-12-28 Blueprint is now open source
+[Blueprint](https://github.com/SakethGG/Blueprint) helps your AI agent design a gadget you describe in plain words.
+
 ## 2026-11-07 The start of a new era
 Safety Glasses took shape.
